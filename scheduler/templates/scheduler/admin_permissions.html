@@ -1,0 +1,84 @@
+{% extends "scheduler/base.html" %}
+{% block title %}权限中心{% endblock %}
+{% block hero_kicker %}Permissions{% endblock %}
+{% block page_title %}权限中心{% endblock %}
+{% block page_intro %}按教师逐项配置手工排课、全校课表查看和时间偏好维护权限。{% endblock %}
+
+{% block top_actions %}
+  <a class="btn secondary" href="{% url 'scheduler:admin_dashboard' %}">回到总览</a>
+{% endblock %}
+
+{% block hero_side %}
+  <div class="side-card">
+    <strong>手工排课</strong>
+    <span>控制教师是否允许补排课和撤销排课。</span>
+  </div>
+  <div class="side-card">
+    <strong>全校课表</strong>
+    <span>控制教师是否能查看其他班级课表。</span>
+  </div>
+  <div class="side-card">
+    <strong>时间偏好</strong>
+    <span>控制教师是否能维护个人可排课时间。</span>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <section class="surface-card">
+    <div class="section-header">
+      <div>
+        <div class="section-label">Teacher Permissions</div>
+        <h3>教师权限配置</h3>
+        <p>改成逐位教师的横向信息卡，左边看账号和状态，右边直接改权限，不再把所有控件压缩在窄卡片里。</p>
+      </div>
+    </div>
+
+    <div class="permission-stack">
+      {% for teacher, form in permission_forms %}
+        <form class="surface-card" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="teacher_id" value="{{ teacher.id }}" />
+          <div class="permission-card">
+            <div class="stack">
+              <div>
+                <div class="section-label">{{ teacher.department.name }}</div>
+                <h3 style="margin:6px 0 0;">{{ teacher.name }}</h3>
+                <p class="muted" style="margin:8px 0 0;">{{ teacher.title }}</p>
+              </div>
+              <div class="meta-grid">
+                <div class="meta-item">
+                  <strong>登录账号</strong>
+                  <span>{% if teacher.user %}{{ teacher.user.username }}{% else %}未绑定账号{% endif %}</span>
+                </div>
+                <div class="meta-item">
+                  <strong>当前手工排课</strong>
+                  <span>{% if teacher.can_manage_schedule %}已开启{% else %}未开启{% endif %}</span>
+                </div>
+                <div class="meta-item">
+                  <strong>全校课表查看</strong>
+                  <span>{% if teacher.can_view_full_schedule %}已开启{% else %}未开启{% endif %}</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="form-grid permission-form-grid">
+                {% for field in form %}
+                  <label>
+                    {{ field.label }}
+                    {{ field }}
+                  </label>
+                {% endfor %}
+              </div>
+              <div class="form-actions">
+                <button class="btn" type="submit">保存权限</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      {% empty %}
+        <div class="empty-state">当前没有教师数据，暂时无法配置权限。</div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

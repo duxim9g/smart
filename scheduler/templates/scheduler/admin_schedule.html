@@ -1,0 +1,275 @@
+{% extends "scheduler/base.html" %}
+{% load schedule_tags %}
+{% block title %}排课管理{% endblock %}
+{% block hero_kicker %}Schedule{% endblock %}
+{% block page_title %}排课管理{% endblock %}
+{% block page_intro %}集中处理自动排课、手动补排课和排课结果查询，页面结构按教务后台方式收拢，优先保证清晰和效率。{% endblock %}
+
+{% block top_actions %}
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="generate" />
+    <button class="btn" type="submit">自动排课</button>
+  </form>
+  <a class="btn secondary" href="{% url 'scheduler:admin_data' %}">维护基础数据</a>
+{% endblock %}
+
+{% block module_tabs %}
+  <nav class="module-tabs">
+    <a href="{% url 'scheduler:admin_teaching_tasks' %}">教学任务管理</a>
+    <a href="{% url 'scheduler:admin_schedule' %}" class="active">排课结果管理</a>
+    <a href="{% url 'scheduler:admin_timetable' %}">查看课表</a>
+    <a href="{% url 'scheduler:admin_free_rooms' %}">查看空教室</a>
+  </nav>
+{% endblock %}
+
+{% block hero_side %}
+  <div class="side-card">
+    <strong>已排节次</strong>
+    <span>{{ diagnostics.scheduled }}</span>
+  </div>
+  <div class="side-card">
+    <strong>未排节次</strong>
+    <span>{{ diagnostics.missing }}</span>
+  </div>
+  <div class="side-card">
+    <strong>课表完成率</strong>
+    <span>{{ metrics.fill_rate }}%</span>
+  </div>
+  <div class="side-card">
+    <strong>查询结果</strong>
+    <span>{{ schedule_entry_count }} 条记录</span>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <section class="surface-card">
+    <div class="section-header">
+      <div>
+        <div class="section-label">Filter</div>
+        <h3>排课结果查询</h3>
+        <p>可按班级、课程、教师、教室和时间筛选当前排课结果。</p>
+      </div>
+    </div>
+    <form method="get" class="toolbar-grid">
+      <label>
+        班级名
+        <input type="text" name="class_name" value="{{ filters.class_name }}" placeholder="输入班级名" />
+      </label>
+      <label>
+        课程名
+        <input type="text" name="course_name" value="{{ filters.course_name }}" placeholder="输入课程名" />
+      </label>
+      <label>
+        教师名
+        <input type="text" name="teacher_name" value="{{ filters.teacher_name }}" placeholder="输入教师名" />
+      </label>
+      <label>
+        教室名
+        <input type="text" name="room_name" value="{{ filters.room_name }}" placeholder="输入教室名" />
+      </label>
+      <label>
+        星期
+        <select name="day_of_week">
+          <option value="">全部星期</option>
+          {% for day in days %}
+            <option value="{{ day }}" {% if filters.day_of_week == day|stringformat:'s' %}selected{% endif %}>{{ day_labels|get_item:day }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        节次
+        <select name="period">
+          <option value="">全部节次</option>
+          {% for period in periods %}
+            <option value="{{ period }}" {% if filters.period == period|stringformat:'s' %}selected{% endif %}>第{{ period }}节</option>
+          {% endfor %}
+        </select>
+      </label>
+      <div class="form-actions" style="grid-column: 1 / -1; margin-top: 0;">
+        <button class="btn secondary" type="submit">查询</button>
+        <a class="btn secondary" href="{% url 'scheduler:admin_schedule' %}">重置</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="section-grid">
+    <article class="surface-card span-8">
+      <div class="table-card-header">
+        <div>
+          <div class="section-label">Results</div>
+          <h4>排课结果表</h4>
+          <p>管理员可以直接查看当前课表结果，并删除错误或需重排的记录。</p>
+        </div>
+        <div class="table-stats">
+          <span class="chip">共 {{ schedule_entry_count }} 条</span>
+          <span class="chip">当前按时间顺序展示</span>
+        </div>
+      </div>
+      <div class="table-shell">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>班级名</th>
+                <th>课程名</th>
+                <th>教师名</th>
+                <th>教室名</th>
+                <th>时间</th>
+                <th>周节</th>
+                <th>开始周</th>
+                <th>结束周</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for entry in schedule_entries %}
+                <tr>
+                  <td>{{ entry.id }}</td>
+                  <td>{{ entry.offering.class_group.name }}</td>
+                  <td>{{ entry.offering.course.name }}</td>
+                  <td>{{ entry.offering.teacher.name }}</td>
+                  <td>{{ entry.room.name }}</td>
+                  <td>{{ day_labels|get_item:entry.timeslot.day_of_week }} 第{{ entry.timeslot.period }}节</td>
+                  <td>{{ entry.offering.required_sessions }}</td>
+                  <td>{{ entry.offering.start_week }}</td>
+                  <td>{{ entry.offering.end_week }}</td>
+                  <td>
+                    <a class="btn secondary" href="{% url 'scheduler:admin_schedule' %}?edit={{ entry.id }}">调整</a>
+                    <form class="inline-form" method="post" onsubmit="return confirm('确认删除这条排课记录？');">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="delete_entry" />
+                      <input type="hidden" name="entry_id" value="{{ entry.id }}" />
+                      <button class="btn secondary" type="submit">删除</button>
+                    </form>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="10" class="muted">当前筛选条件下没有排课记录。</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+
+    <article class="surface-card span-4">
+      <div class="section-header">
+        <div>
+          <div class="section-label">Manual</div>
+          <h3>{% if edit_entry %}调整排课{% else %}手动补排课{% endif %}</h3>
+          <p>{% if edit_entry %}当前正在调整排课记录 #{{ edit_entry.id }}。{% else %}管理员可直接指定开课任务、时间和教室，系统会自动校验冲突。{% endif %}</p>
+        </div>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="manual" />
+        {% if edit_entry %}
+          <input type="hidden" name="entry_id" value="{{ edit_entry.id }}" />
+        {% endif %}
+        <div class="form-grid">
+          {% for field in manual_form %}
+            <label>
+              {{ field.label }}
+              {{ field }}
+              {{ field.errors }}
+            </label>
+          {% endfor %}
+        </div>
+        {% if manual_form.non_field_errors %}
+          <div class="error-note">
+            {% for error in manual_form.non_field_errors %}
+              <div>{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <div class="form-actions">
+          <button class="btn" type="submit">{% if edit_entry %}保存调整{% else %}提交排课{% endif %}</button>
+          {% if edit_entry %}
+            <a class="btn secondary" href="{% url 'scheduler:admin_schedule' %}">取消调整</a>
+          {% endif %}
+        </div>
+      </form>
+
+      <div class="stack" style="margin-top: 18px;">
+        <div class="list-card">
+          <strong>未排任务</strong>
+          {% for item in diagnostics.unscheduled_offerings|slice:":5" %}
+            <p>{{ item.offering.class_group.name }} / {{ item.offering.course.name }}</p>
+            <span>缺少 {{ item.missing }} 节</span>
+          {% empty %}
+            <p class="muted">当前没有未排任务。</p>
+          {% endfor %}
+        </div>
+        <div class="list-card">
+          <strong>资源负载</strong>
+          {% for item in diagnostics.room_load|slice:":4" %}
+            <p>{{ item.room__name }}</p>
+            <span>已使用 {{ item.total }} 次</span>
+          {% empty %}
+            <p class="muted">暂无统计数据。</p>
+          {% endfor %}
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="surface-card">
+    <div class="section-header">
+      <div>
+        <div class="section-label">Preview</div>
+        <h3>课表预览</h3>
+        <p>保留课表视图，便于管理员快速查看班级一周安排。</p>
+      </div>
+    </div>
+    <div class="section-grid">
+      {% for group in class_groups|slice:":2" %}
+        <article class="surface-card span-6">
+          <div class="chips" style="margin-bottom: 12px;">
+            <span class="chip">{{ group.name }}</span>
+            <span class="chip">{{ group.department.name }}</span>
+          </div>
+          <div class="table-shell">
+            <div class="table-scroll">
+              <table class="schedule-table">
+                <thead>
+                  <tr>
+                    <th>节次</th>
+                    {% for day in days %}
+                      <th>{{ day_labels|get_item:day }}</th>
+                    {% endfor %}
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for period in periods %}
+                    <tr>
+                      <th>第{{ period }}节</th>
+                      {% for day in days %}
+                        {% with entry=schedule_map|get_nested:group.id|get_nested:day|get_item:period %}
+                          <td>
+                            {% if entry %}
+                              <div class="timetable-entry">
+                                <strong>{{ entry.offering.course.name }}</strong>
+                                <span>{{ entry.offering.teacher.name }}</span>
+                                <span>{{ entry.room.name }}</span>
+                              </div>
+                            {% else %}
+                              <div class="timetable-empty">空</div>
+                            {% endif %}
+                          </td>
+                        {% endwith %}
+                      {% endfor %}
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

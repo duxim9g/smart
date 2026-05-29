@@ -1,0 +1,128 @@
+{% extends "scheduler/base.html" %}
+{% load schedule_tags %}
+{% block title %}查看课表{% endblock %}
+{% block hero_kicker %}Timetable{% endblock %}
+{% block page_title %}查看课表{% endblock %}
+{% block page_intro %}支持按班级、教师或教室查询课表，适合管理员直接核对排课结果。{% endblock %}
+
+{% block top_actions %}
+  <button class="btn secondary" type="button" onclick="window.print()">打印课表</button>
+{% endblock %}
+
+{% block module_tabs %}
+  <nav class="module-tabs">
+    <a href="{% url 'scheduler:admin_teaching_tasks' %}">教学任务管理</a>
+    <a href="{% url 'scheduler:admin_schedule' %}">排课结果管理</a>
+    <a href="{% url 'scheduler:admin_timetable' %}" class="active">查看课表</a>
+    <a href="{% url 'scheduler:admin_free_rooms' %}">查看空教室</a>
+  </nav>
+{% endblock %}
+
+{% block hero_side %}
+  <div class="side-card">
+    <strong>课表面板</strong>
+    <span>{% if selected_section %}1 个{% else %}0 个{% endif %}</span>
+  </div>
+  <div class="side-card">
+    <strong>查询方式</strong>
+    <span>班级、教师、教室一次只查询一种。</span>
+  </div>
+  <div class="side-card">
+    <strong>展示方式</strong>
+    <span>查询后只展示当前目标的单张课表。</span>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <section class="surface-card">
+    <div class="section-header">
+      <div>
+        <div class="section-label">Search</div>
+        <h3>课表查询</h3>
+        <p>输入班级、教师或教室名称后查询。页面只展示一张课表，不再默认显示多个班级课表。</p>
+      </div>
+    </div>
+    <form method="get" class="toolbar-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+      <label>
+        班级名
+        <input type="text" name="class_name" value="{{ filters.class_name }}" placeholder="输入班级名" />
+      </label>
+      <label>
+        教师名
+        <input type="text" name="teacher_name" value="{{ filters.teacher_name }}" placeholder="输入教师名" />
+      </label>
+      <label>
+        教室名
+        <input type="text" name="room_name" value="{{ filters.room_name }}" placeholder="输入教室名" />
+      </label>
+      <div class="form-actions" style="margin-top: 0;">
+        <button class="btn secondary" type="submit">查询</button>
+        <a class="btn secondary" href="{% url 'scheduler:admin_timetable' %}">重置</a>
+      </div>
+    </form>
+  </section>
+
+  {% if query_error %}
+    <div class="empty-state">{{ query_error }}</div>
+  {% elif selected_section %}
+    <section class="surface-card">
+      <div class="section-header">
+        <div>
+          <div class="section-label">{{ selected_section.title }}</div>
+          <h3>{{ selected_section.name }}</h3>
+          <p>{{ selected_section.meta }}</p>
+        </div>
+      </div>
+      <div class="table-shell">
+        <div class="table-scroll">
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th>节次</th>
+                {% for day in days %}
+                  <th>{{ day_labels|get_item:day }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for period in periods %}
+                <tr>
+                  <th>第{{ period }}节</th>
+                  {% for day in days %}
+                    {% with day_map=selected_section.matrix|get_item:day %}
+                      {% with entries=day_map|get_item:period %}
+                        <td>
+                          {% if entries %}
+                            {% for entry in entries %}
+                              <div class="timetable-entry">
+                                <strong>{{ entry.offering.course.name }}</strong>
+                                {% if selected_section.type == "teacher" %}
+                                  <span>{{ entry.offering.class_group.name }}</span>
+                                  <span>{{ entry.room.name }}</span>
+                                {% elif selected_section.type == "room" %}
+                                  <span>{{ entry.offering.class_group.name }}</span>
+                                  <span>{{ entry.offering.teacher.name }}</span>
+                                {% else %}
+                                  <span>{{ entry.offering.teacher.name }}</span>
+                                  <span>{{ entry.room.name }}</span>
+                                {% endif %}
+                              </div>
+                            {% endfor %}
+                          {% else %}
+                            <div class="timetable-empty">空</div>
+                          {% endif %}
+                        </td>
+                      {% endwith %}
+                    {% endwith %}
+                  {% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  {% else %}
+    <div class="empty-state">请输入班级、教师或教室名称后查询课表。</div>
+  {% endif %}
+{% endblock %}

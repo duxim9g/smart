@@ -1,0 +1,183 @@
+{% extends "scheduler/base.html" %}
+{% load schedule_tags %}
+{% block title %}教学任务管理{% endblock %}
+{% block hero_kicker %}Tasks{% endblock %}
+{% block page_title %}教学任务管理{% endblock %}
+{% block page_intro %}维护排课所需的教学任务，按班级、课程、教师筛选后可直接新增、编辑或删除。{% endblock %}
+
+{% block top_actions %}
+  <a class="btn" href="#task-form">新增教学任务</a>
+{% endblock %}
+
+{% block module_tabs %}
+  <nav class="module-tabs">
+    <a href="{% url 'scheduler:admin_teaching_tasks' %}" class="active">教学任务管理</a>
+    <a href="{% url 'scheduler:admin_schedule' %}">排课结果管理</a>
+    <a href="{% url 'scheduler:admin_timetable' %}">查看课表</a>
+    <a href="{% url 'scheduler:admin_free_rooms' %}">查看空教室</a>
+  </nav>
+{% endblock %}
+
+{% block hero_side %}
+  <div class="side-card">
+    <strong>教学任务数</strong>
+    <span>{{ task_count }} 项</span>
+  </div>
+  <div class="side-card">
+    <strong>任务状态</strong>
+    <span>{% if edit_task %}当前正在编辑任务 #{{ edit_task.id }}{% else %}可在右侧直接新增教学任务{% endif %}</span>
+  </div>
+  <div class="side-card">
+    <strong>排课关联</strong>
+    <span>已排入课表的教学任务将受到删除保护。</span>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <section class="surface-card">
+    <div class="section-header">
+      <div>
+        <div class="section-label">Filter</div>
+        <h3>教学任务查询</h3>
+        <p>先筛选任务，再进行编辑或删除，页面结构与排课模块保持一致。</p>
+      </div>
+    </div>
+    <form method="get" class="toolbar-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+      <label>
+        班级名
+        <input type="text" name="class_name" value="{{ filters.class_name }}" placeholder="输入班级名" />
+      </label>
+      <label>
+        课程名
+        <input type="text" name="course_name" value="{{ filters.course_name }}" placeholder="输入课程名" />
+      </label>
+      <label>
+        教师名
+        <input type="text" name="teacher_name" value="{{ filters.teacher_name }}" placeholder="输入教师名" />
+      </label>
+      <div class="form-actions" style="margin-top: 0;">
+        <button class="btn secondary" type="submit">查询</button>
+        <a class="btn secondary" href="{% url 'scheduler:admin_teaching_tasks' %}">重置</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="section-grid">
+    <article class="surface-card span-8">
+      <div class="table-card-header">
+        <div>
+          <div class="section-label">Teaching Tasks</div>
+          <h4>任务列表</h4>
+          <p>支持按勾选批量删除未排课任务，也可单条编辑和删除。</p>
+        </div>
+        <div class="table-stats">
+          <span class="chip">共 {{ task_count }} 项</span>
+          <span class="chip">已排课任务不可删除</span>
+        </div>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="bulk_delete" />
+        <div class="form-actions" style="margin: 0 0 14px;">
+          <button class="btn secondary" type="submit">批量删除</button>
+        </div>
+        <div class="table-shell">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th><input type="checkbox" id="task-check-all" /></th>
+                  <th>ID</th>
+                  <th>班级名</th>
+                  <th>课程名</th>
+                  <th>教师名</th>
+                  <th>周节</th>
+                  <th>开始周</th>
+                  <th>结束周</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for task in teaching_tasks %}
+                  {% with guard=delete_guards|get_item:task.id %}
+                    <tr>
+                      <td><input type="checkbox" name="task_ids" value="{{ task.id }}" {% if guard.blocked %}disabled{% endif %} /></td>
+                      <td>{{ task.id }}</td>
+                      <td>{{ task.class_group.name }}</td>
+                      <td>{{ task.course.name }}</td>
+                      <td>{{ task.teacher.name }}</td>
+                      <td>{{ task.required_sessions }}</td>
+                      <td>{{ task.start_week }}</td>
+                      <td>{{ task.end_week }}</td>
+                      <td>
+                        <a class="btn secondary" href="{% url 'scheduler:admin_teaching_tasks' %}?edit={{ task.id }}#task-form">编辑</a>
+                        {% if guard.blocked %}
+                          <button class="btn secondary" type="button" disabled>不可删除</button>
+                        {% else %}
+                          <form class="inline-form" method="post" onsubmit="return confirm('确认删除这条教学任务？');">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete_task" />
+                            <input type="hidden" name="task_id" value="{{ task.id }}" />
+                            <button class="btn secondary" type="submit">删除</button>
+                          </form>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endwith %}
+                {% empty %}
+                  <tr>
+                    <td colspan="9" class="muted">当前筛选条件下没有教学任务。</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </form>
+    </article>
+
+    <article class="surface-card span-4" id="task-form">
+      <div class="section-header">
+        <div>
+          <div class="section-label">Form</div>
+          <h3>{% if edit_task %}编辑教学任务{% else %}新增教学任务{% endif %}</h3>
+          <p>{% if edit_task %}修改任务信息后保存即可。{% else %}录入课程、教师、班级和周次信息，供后续排课使用。{% endif %}</p>
+        </div>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_task" />
+        {% if edit_task %}
+          <input type="hidden" name="task_id" value="{{ edit_task.id }}" />
+        {% endif %}
+        <div class="form-grid">
+          {% for field in task_form %}
+            <label>
+              {{ field.label }}
+              {{ field }}
+              {{ field.errors }}
+            </label>
+          {% endfor %}
+        </div>
+        <div class="form-actions">
+          <button class="btn" type="submit">{% if edit_task %}保存修改{% else %}新增任务{% endif %}</button>
+          {% if edit_task %}
+            <a class="btn secondary" href="{% url 'scheduler:admin_teaching_tasks' %}#task-form">取消编辑</a>
+          {% endif %}
+        </div>
+      </form>
+    </article>
+  </section>
+
+  <script>
+    (function () {
+      const checkAll = document.getElementById('task-check-all');
+      if (!checkAll) return;
+      checkAll.addEventListener('change', function () {
+        document.querySelectorAll('input[name="task_ids"]').forEach((item) => {
+          if (!item.disabled) item.checked = checkAll.checked;
+        });
+      });
+    })();
+  </script>
+{% endblock %}

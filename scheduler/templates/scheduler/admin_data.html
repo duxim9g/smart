@@ -1,0 +1,489 @@
+{% extends "scheduler/base.html" %}
+{% load schedule_tags %}
+{% block title %}数据中心{% endblock %}
+{% block hero_kicker %}Data{% endblock %}
+{% block page_title %}数据中心{% endblock %}
+{% block page_intro %}维护教师、院系、教室、班级、课程和开课任务。删除前会先检查依赖，避免误删。{% endblock %}
+
+{% block top_actions %}
+  <a class="btn secondary" href="{% url 'scheduler:admin_schedule' %}">回到排课中心</a>
+{% endblock %}
+
+{% block hero_side %}
+  <div class="side-card">
+    <strong>教师</strong>
+    <span>{{ teachers|length }} 位</span>
+  </div>
+  <div class="side-card">
+    <strong>课程</strong>
+    <span>{{ courses|length }} 门</span>
+  </div>
+  <div class="side-card">
+    <strong>开课任务</strong>
+    <span>{{ offerings|length }} 项</span>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <section class="surface-card">
+    <div class="section-header">
+      <div>
+        <div class="section-label">Create</div>
+        <h3>新增基础数据</h3>
+        <p>录入账号、资源和排课基础信息。表单分开展示，避免多个模块堆在同一块区域里。</p>
+      </div>
+    </div>
+    <div class="data-forms">
+      <article class="surface-card">
+        <div class="section-header">
+          <div>
+            <div class="section-label">Teachers</div>
+            <h3>新增教师账号</h3>
+            <p>创建教师资料并同步生成登录账号。</p>
+          </div>
+        </div>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="entity" value="teachers" />
+          <div class="form-grid">
+            {% for field in forms.teachers %}
+              <label>
+                {{ field.label }}
+                {{ field }}
+                {{ field.errors }}
+              </label>
+            {% endfor %}
+          </div>
+          <div class="form-actions">
+            <button class="btn" type="submit">保存教师</button>
+          </div>
+        </form>
+      </article>
+
+      <article class="surface-card">
+        <div class="section-header">
+          <div>
+            <div class="section-label">Departments & Rooms</div>
+            <h3>院系与教室</h3>
+            <p>先维护院系，再录入教学楼和教室资源。</p>
+          </div>
+        </div>
+        <form method="post" style="margin-bottom:18px;">
+          {% csrf_token %}
+          <input type="hidden" name="entity" value="departments" />
+          <div class="form-grid">
+            {% for field in forms.departments %}
+              <label>
+                {{ field.label }}
+                {{ field }}
+                {{ field.errors }}
+              </label>
+            {% endfor %}
+          </div>
+          <div class="form-actions">
+            <button class="btn secondary" type="submit">保存院系</button>
+          </div>
+        </form>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="entity" value="rooms" />
+          <div class="form-grid">
+            {% for field in forms.rooms %}
+              <label>
+                {{ field.label }}
+                {{ field }}
+                {{ field.errors }}
+              </label>
+            {% endfor %}
+          </div>
+          <div class="form-actions">
+            <button class="btn secondary" type="submit">保存教室</button>
+          </div>
+        </form>
+      </article>
+
+      <article class="surface-card">
+        <div class="section-header">
+          <div>
+            <div class="section-label">Classes & Courses</div>
+            <h3>班级与课程</h3>
+            <p>班级和课程拆开展示，录入时更清晰。</p>
+          </div>
+        </div>
+        <form method="post" style="margin-bottom:18px;">
+          {% csrf_token %}
+          <input type="hidden" name="entity" value="classes" />
+          <div class="form-grid">
+            {% for field in forms.classes %}
+              <label>
+                {{ field.label }}
+                {{ field }}
+                {{ field.errors }}
+              </label>
+            {% endfor %}
+          </div>
+          <div class="form-actions">
+            <button class="btn secondary" type="submit">保存班级</button>
+          </div>
+        </form>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="entity" value="courses" />
+          <div class="form-grid">
+            {% for field in forms.courses %}
+              <label>
+                {{ field.label }}
+                {{ field }}
+                {{ field.errors }}
+              </label>
+            {% endfor %}
+          </div>
+          <div class="form-actions">
+            <button class="btn secondary" type="submit">保存课程</button>
+          </div>
+        </form>
+      </article>
+
+      <article class="surface-card">
+        <div class="section-header">
+          <div>
+            <div class="section-label">Offerings</div>
+            <h3>开课任务</h3>
+            <p>为课程指定授课教师、班级和周课时。</p>
+          </div>
+        </div>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="entity" value="offerings" />
+          <div class="form-grid">
+            {% for field in forms.offerings %}
+              <label>
+                {{ field.label }}
+                {{ field }}
+                {{ field.errors }}
+              </label>
+            {% endfor %}
+          </div>
+          <div class="form-actions">
+            <button class="btn" type="submit">保存开课任务</button>
+          </div>
+        </form>
+      </article>
+    </div>
+  </section>
+
+  <section class="record-stack">
+    <article class="surface-card">
+      <div class="table-card-header">
+        <div>
+          <div class="section-label">Teachers</div>
+          <h4>教师账号</h4>
+          <p>教师数据单独成块展示，不再和其他模块并排挤在一起。</p>
+        </div>
+        <div class="table-stats">
+          <span class="chip">{{ teachers|length }} 位教师</span>
+        </div>
+      </div>
+      <div class="table-shell">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>教师</th>
+                <th>账号</th>
+                <th>职称</th>
+                <th>院系</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for teacher in teachers %}
+                <tr>
+                  <td>{{ teacher.name }}</td>
+                  <td>{% if teacher.user %}{{ teacher.user.username }}{% else %}未绑定{% endif %}</td>
+                  <td>{{ teacher.title }}</td>
+                  <td>{{ teacher.department.name }}</td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="4" class="muted">当前没有教师数据。</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+
+    <article class="surface-card">
+      <div class="table-card-header">
+        <div>
+          <div class="section-label">Departments</div>
+          <h4>院系</h4>
+          <p>删除前先检查教师、班级、课程和开课任务依赖。</p>
+        </div>
+        <div class="table-stats">
+          <span class="chip">{{ departments|length }} 个院系</span>
+        </div>
+      </div>
+      <div class="table-shell">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>院系</th>
+                <th>删除状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for department in departments %}
+                {% with guard=delete_guards|get_item:'departments'|get_item:department.id %}
+                  <tr>
+                    <td>{{ department.name }}</td>
+                    <td>{% if guard.blocked %}不可删：{{ guard.summary }}{% else %}可删除{% endif %}</td>
+                    <td>
+                      {% if guard.blocked %}
+                        <button class="btn secondary" type="button" disabled>不可删除</button>
+                      {% else %}
+                        <form class="inline-form" method="post" action="{% url 'scheduler:admin_delete_entity' 'departments' department.id %}" onsubmit="return confirm('确认删除该院系？');">
+                          {% csrf_token %}
+                          <button class="btn secondary" type="submit">删除</button>
+                        </form>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endwith %}
+              {% empty %}
+                <tr>
+                  <td colspan="3" class="muted">当前没有院系数据。</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+
+    <article class="surface-card">
+      <div class="table-card-header">
+        <div>
+          <div class="section-label">Rooms</div>
+          <h4>教室资源</h4>
+          <p>普通数据表不再默认固定最小宽度，桌面端可直接完整查看。</p>
+        </div>
+        <div class="table-stats">
+          <span class="chip">{{ rooms|length }} 间教室</span>
+        </div>
+      </div>
+      <div class="table-shell">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>教室</th>
+                <th>楼栋</th>
+                <th>类型</th>
+                <th>容量</th>
+                <th>删除状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for room in rooms %}
+                {% with guard=delete_guards|get_item:'rooms'|get_item:room.id %}
+                  <tr>
+                    <td>{{ room.name }}</td>
+                    <td>{{ room.building|default:"-" }}</td>
+                    <td>{{ room.get_room_type_display }}</td>
+                    <td>{{ room.capacity }}</td>
+                    <td>{% if guard.blocked %}不可删：{{ guard.summary }}{% else %}可删除{% endif %}</td>
+                    <td>
+                      {% if guard.blocked %}
+                        <button class="btn secondary" type="button" disabled>不可删除</button>
+                      {% else %}
+                        <form class="inline-form" method="post" action="{% url 'scheduler:admin_delete_entity' 'rooms' room.id %}" onsubmit="return confirm('确认删除该教室？');">
+                          {% csrf_token %}
+                          <button class="btn secondary" type="submit">删除</button>
+                        </form>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endwith %}
+              {% empty %}
+                <tr>
+                  <td colspan="6" class="muted">当前没有教室数据。</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+
+    <article class="surface-card">
+      <div class="table-card-header">
+        <div>
+          <div class="section-label">Classes</div>
+          <h4>班级</h4>
+          <p>班级相关信息单独展开，避免多个表格同排后内容被压缩。</p>
+        </div>
+        <div class="table-stats">
+          <span class="chip">{{ classes|length }} 个班级</span>
+        </div>
+      </div>
+      <div class="table-shell">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>班级</th>
+                <th>院系</th>
+                <th>年级</th>
+                <th>人数</th>
+                <th>删除状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for group in classes %}
+                {% with guard=delete_guards|get_item:'classes'|get_item:group.id %}
+                  <tr>
+                    <td>{{ group.name }}</td>
+                    <td>{{ group.department.name }}</td>
+                    <td>{{ group.year }}</td>
+                    <td>{{ group.size }}</td>
+                    <td>{% if guard.blocked %}不可删：{{ guard.summary }}{% else %}可删除{% endif %}</td>
+                    <td>
+                      {% if guard.blocked %}
+                        <button class="btn secondary" type="button" disabled>不可删除</button>
+                      {% else %}
+                        <form class="inline-form" method="post" action="{% url 'scheduler:admin_delete_entity' 'classes' group.id %}" onsubmit="return confirm('确认删除该班级？');">
+                          {% csrf_token %}
+                          <button class="btn secondary" type="submit">删除</button>
+                        </form>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endwith %}
+              {% empty %}
+                <tr>
+                  <td colspan="6" class="muted">当前没有班级数据。</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+
+    <article class="surface-card">
+      <div class="table-card-header">
+        <div>
+          <div class="section-label">Courses</div>
+          <h4>课程</h4>
+          <p>课程信息全宽展示，课程名较长时也不会再把整块区域撑爆。</p>
+        </div>
+        <div class="table-stats">
+          <span class="chip">{{ courses|length }} 门课程</span>
+        </div>
+      </div>
+      <div class="table-shell">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>课程名称</th>
+                <th>编号</th>
+                <th>开课院系</th>
+                <th>周课时</th>
+                <th>删除状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for course in courses %}
+                {% with guard=delete_guards|get_item:'courses'|get_item:course.id %}
+                  <tr>
+                    <td>{{ course.name }}</td>
+                    <td>{{ course.code }}</td>
+                    <td>{{ course.department.name }}</td>
+                    <td>{{ course.weekly_sessions }}</td>
+                    <td>{% if guard.blocked %}不可删：{{ guard.summary }}{% else %}可删除{% endif %}</td>
+                    <td>
+                      {% if guard.blocked %}
+                        <button class="btn secondary" type="button" disabled>不可删除</button>
+                      {% else %}
+                        <form class="inline-form" method="post" action="{% url 'scheduler:admin_delete_entity' 'courses' course.id %}" onsubmit="return confirm('确认删除该课程？');">
+                          {% csrf_token %}
+                          <button class="btn secondary" type="submit">删除</button>
+                        </form>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endwith %}
+              {% empty %}
+                <tr>
+                  <td colspan="6" class="muted">当前没有课程数据。</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+
+    <article class="surface-card">
+      <div class="table-card-header">
+        <div>
+          <div class="section-label">Offerings</div>
+          <h4>开课任务</h4>
+          <p>开课任务独立展示，删除时会检查课表记录依赖。</p>
+        </div>
+        <div class="table-stats">
+          <span class="chip">{{ offerings|length }} 项任务</span>
+        </div>
+      </div>
+      <div class="table-shell">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>课程 / 班级</th>
+                <th>授课教师</th>
+                <th>需排节次</th>
+                <th>删除状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for offering in offerings %}
+                {% with guard=delete_guards|get_item:'offerings'|get_item:offering.id %}
+                  <tr>
+                    <td>{{ offering.course.name }} / {{ offering.class_group.name }}</td>
+                    <td>{{ offering.teacher.name }}</td>
+                    <td>{{ offering.required_sessions }}</td>
+                    <td>{% if guard.blocked %}不可删：{{ guard.summary }}{% else %}可删除{% endif %}</td>
+                    <td>
+                      {% if guard.blocked %}
+                        <button class="btn secondary" type="button" disabled>不可删除</button>
+                      {% else %}
+                        <form class="inline-form" method="post" action="{% url 'scheduler:admin_delete_entity' 'offerings' offering.id %}" onsubmit="return confirm('确认删除该开课任务？');">
+                          {% csrf_token %}
+                          <button class="btn secondary" type="submit">删除</button>
+                        </form>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endwith %}
+              {% empty %}
+                <tr>
+                  <td colspan="5" class="muted">当前没有开课任务。</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+  </section>
+{% endblock %}

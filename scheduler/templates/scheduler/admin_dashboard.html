@@ -1,0 +1,190 @@
+{% extends "scheduler/base.html" %}
+{% load schedule_tags %}
+{% block title %}运营总览{% endblock %}
+{% block hero_kicker %}Dashboard{% endblock %}
+{% block page_title %}运营总览{% endblock %}
+{% block page_intro %}查看排课进度、未排任务、最近调整和教师权限状态。{% endblock %}
+
+{% block top_actions %}
+  <a class="btn secondary" href="{% url 'scheduler:admin_data' %}">维护数据</a>
+  <a class="btn" href="{% url 'scheduler:admin_schedule' %}">进入排课中心</a>
+{% endblock %}
+
+{% block hero_side %}
+  <div class="side-card">
+    <strong>课表完成率</strong>
+    <span>{{ metrics.fill_rate }}%</span>
+  </div>
+  <div class="side-card">
+    <strong>已授权教师</strong>
+    <span>{{ metrics.permission_ready }} / {{ metrics.teachers }}</span>
+  </div>
+  <div class="side-card">
+    <strong>最近调整</strong>
+    <span>{{ metrics.recent_adjustments|length }} 条</span>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <section class="stats">
+    <article class="stat-card">
+      <small>已排节次</small>
+      <strong>{{ metrics.scheduled }}</strong>
+      <span>当前已写入课表的教学节次。</span>
+    </article>
+    <article class="stat-card">
+      <small>总节次</small>
+      <strong>{{ metrics.required }}</strong>
+      <span>开课任务需要覆盖的总节次。</span>
+    </article>
+    <article class="stat-card">
+      <small>教室数量</small>
+      <strong>{{ metrics.rooms }}</strong>
+      <span>当前可用于排课的教室资源。</span>
+    </article>
+    <article class="stat-card">
+      <small>开课任务</small>
+      <strong>{{ metrics.offerings }}</strong>
+      <span>已进入排课流程的任务数量。</span>
+    </article>
+  </section>
+
+  <section class="section-grid">
+    <article class="surface-card span-7">
+      <div class="section-header">
+        <div>
+          <div class="section-label">Unscheduled</div>
+          <h3>未排任务</h3>
+          <p>显示仍未排满的课程任务。</p>
+        </div>
+      </div>
+      {% if diagnostics.unscheduled_offerings %}
+        <div class="table-shell">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>课程</th>
+                  <th>班级</th>
+                  <th>教师</th>
+                  <th>缺少节次</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in diagnostics.unscheduled_offerings|slice:":8" %}
+                  <tr>
+                    <td>{{ item.offering.course.name }}</td>
+                    <td>{{ item.offering.class_group.name }}</td>
+                    <td>{{ item.offering.teacher.name }}</td>
+                    <td>{{ item.missing }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% else %}
+        <div class="empty-state">当前没有未排任务。</div>
+      {% endif %}
+    </article>
+
+    <article class="surface-card span-5">
+      <div class="section-header">
+        <div>
+          <div class="section-label">Recent Logs</div>
+          <h3>最近调整</h3>
+          <p>显示自动排课和人工调整记录。</p>
+        </div>
+      </div>
+      {% if metrics.recent_adjustments %}
+        <div class="stack">
+          {% for log in metrics.recent_adjustments %}
+            <div class="list-card">
+              <strong>{{ log.get_action_display }}</strong>
+              <p>{{ log.offering.course.name }} / {{ log.offering.class_group.name }}</p>
+              <span>{% if log.actor %}{{ log.actor.username }}{% else %}系统{% endif %} · {{ log.created_at|date:"m-d H:i" }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">当前没有调整记录。</div>
+      {% endif %}
+    </article>
+
+    <article class="surface-card span-7">
+      <div class="section-header">
+        <div>
+          <div class="section-label">Preview</div>
+          <h3>班级课表预览</h3>
+          <p>显示部分班级的当前课表。</p>
+        </div>
+      </div>
+      {% for group in class_groups %}
+        <div style="margin-bottom:20px;">
+          <div class="chips" style="margin-bottom:12px;">
+            <span class="chip">{{ group.name }}</span>
+            <span class="chip">{{ group.department.name }}</span>
+          </div>
+          <div class="table-shell">
+            <div class="table-scroll">
+              <table class="schedule-table">
+                <thead>
+                  <tr>
+                    <th>节次</th>
+                    {% for day in days %}
+                      <th>{{ day_labels|get_item:day }}</th>
+                    {% endfor %}
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for period in periods %}
+                    <tr>
+                      <th>第 {{ period }} 节</th>
+                      {% for day in days %}
+                        {% with entry=schedule_map|get_nested:group.id|get_nested:day|get_item:period %}
+                          <td>
+                            {% if entry %}
+                              <div class="timetable-entry">
+                                <strong>{{ entry.offering.course.name }}</strong>
+                                <span>{{ entry.offering.teacher.name }}</span>
+                                <span>{{ entry.room.name }}</span>
+                              </div>
+                            {% else %}
+                              <div class="timetable-empty">空</div>
+                            {% endif %}
+                          </td>
+                        {% endwith %}
+                      {% endfor %}
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </article>
+
+    <article class="surface-card span-5">
+      <div class="section-header">
+        <div>
+          <div class="section-label">Permissions</div>
+          <h3>教师权限状态</h3>
+          <p>显示教师当前可用的系统权限。</p>
+        </div>
+      </div>
+      <div class="stack">
+        {% for teacher in teachers %}
+          <div class="list-card">
+            <strong>{{ teacher.name }}</strong>
+            <p>{{ teacher.department.name }}</p>
+            <div class="chips" style="margin-top:10px;">
+              <span class="chip">{% if teacher.can_manage_schedule %}可手工排课{% else %}仅查看{% endif %}</span>
+              <span class="chip">{% if teacher.can_view_full_schedule %}可看全校课表{% else %}仅看个人课表{% endif %}</span>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+{% endblock %}

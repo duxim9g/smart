@@ -1,0 +1,118 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080">
+  <defs>
+    <style>
+      .title { font-family: "Microsoft YaHei","SimSun",sans-serif; font-size: 34px; font-weight: 700; fill: #1f2d3d; }
+      .layer-title { font-family: "Microsoft YaHei","SimSun",sans-serif; font-size: 28px; font-weight: 700; fill: #1f2d3d; }
+      .box-title { font-family: "Microsoft YaHei","SimSun",sans-serif; font-size: 24px; font-weight: 700; fill: #203040; }
+      .box-text { font-family: "Microsoft YaHei","SimSun",sans-serif; font-size: 21px; fill: #314355; }
+      .small-text { font-family: "Microsoft YaHei","SimSun",sans-serif; font-size: 20px; fill: #314355; }
+      .note-text { font-family: "Times New Roman","Microsoft YaHei","SimSun",sans-serif; font-size: 20px; fill: #51606f; }
+      .outline { stroke: #6c7f93; stroke-width: 2.5; }
+      .arrow { stroke: #506273; stroke-width: 2.8; fill: none; marker-end: url(#arrowhead); }
+    </style>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f9fbfd"/>
+      <stop offset="100%" stop-color="#f2f6fa"/>
+    </linearGradient>
+    <linearGradient id="header1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffe99a"/>
+      <stop offset="100%" stop-color="#f7d95a"/>
+    </linearGradient>
+    <linearGradient id="header2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#bfe2ff"/>
+      <stop offset="100%" stop-color="#8ac4f5"/>
+    </linearGradient>
+    <linearGradient id="header3" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#c9f0d6"/>
+      <stop offset="100%" stop-color="#97dfb1"/>
+    </linearGradient>
+    <linearGradient id="header4" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e6d4ff"/>
+      <stop offset="100%" stop-color="#c6adf8"/>
+    </linearGradient>
+    <marker id="arrowhead" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <polygon points="0 0, 12 6, 0 12" fill="#506273"/>
+    </marker>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#9aa9b8" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="1080" fill="url(#bg)"/>
+  <text x="800" y="68" text-anchor="middle" class="title">澶у鏅鸿兘鎺掕绯荤粺鎬讳綋鏋舵瀯</text>
+
+  <rect x="210" y="110" rx="18" ry="18" width="1180" height="130" fill="#ffffff" class="outline" filter="url(#shadow)"/>
+  <rect x="210" y="110" rx="18" ry="18" width="260" height="130" fill="url(#header1)" class="outline"/>
+  <text x="340" y="180" text-anchor="middle" class="layer-title">鐢ㄦ埛鐣岄潰灞?/text>
+  <text x="560" y="158" class="box-text">绠＄悊鍛樼</text>
+  <text x="760" y="158" class="box-text">鏁欏笀绔?/text>
+  <text x="970" y="158" class="box-text">鐧诲綍涓庢潈闄愬叆鍙?/text>
+  <text x="1180" y="158" class="box-text">璇捐〃涓庣┖闂叉暀瀹ゆ煡璇?/text>
+  <text x="560" y="202" class="small-text">鍩虹鏁版嵁缁存姢</text>
+  <text x="760" y="202" class="small-text">涓汉璇捐〃鏌ョ湅</text>
+  <text x="970" y="202" class="small-text">瑙掕壊鍒嗘祦</text>
+  <text x="1180" y="202" class="small-text">缁撴灉灞曠ず</text>
+
+  <rect x="210" y="290" rx="18" ry="18" width="1180" height="170" fill="#ffffff" class="outline" filter="url(#shadow)"/>
+  <rect x="210" y="290" rx="18" ry="18" width="260" height="170" fill="url(#header2)" class="outline"/>
+  <text x="340" y="382" text-anchor="middle" class="layer-title">涓氬姟鏈嶅姟灞?/text>
+
+  <rect x="520" y="325" rx="14" ry="14" width="220" height="100" fill="#eef7ff" class="outline"/>
+  <text x="630" y="368" text-anchor="middle" class="box-title">璁よ瘉涓庢潈闄?/text>
+  <text x="630" y="402" text-anchor="middle" class="small-text">鐧诲綍鏍￠獙銆佽鑹叉帶鍒?/text>
+
+  <rect x="780" y="325" rx="14" ry="14" width="240" height="100" fill="#eef7ff" class="outline"/>
+  <text x="900" y="368" text-anchor="middle" class="box-title">鍩虹鏁版嵁绠＄悊</text>
+  <text x="900" y="402" text-anchor="middle" class="small-text">鏁欏笀銆佺彮绾с€佽绋嬨€佹暀瀹?/text>
+
+  <rect x="1060" y="325" rx="14" ry="14" width="280" height="100" fill="#eef7ff" class="outline"/>
+  <text x="1200" y="368" text-anchor="middle" class="box-title">鎺掕涓庢煡璇㈡湇鍔?/text>
+  <text x="1200" y="402" text-anchor="middle" class="small-text">鑷姩鎺掕銆佹墜宸ヨ皟鏁淬€佽琛ㄦ煡璇?/text>
+
+  <rect x="210" y="510" rx="18" ry="18" width="1180" height="210" fill="#ffffff" class="outline" filter="url(#shadow)"/>
+  <rect x="210" y="510" rx="18" ry="18" width="260" height="210" fill="url(#header3)" class="outline"/>
+  <text x="340" y="624" text-anchor="middle" class="layer-title">绠楁硶澶勭悊灞?/text>
+
+  <rect x="520" y="550" rx="14" ry="14" width="200" height="130" fill="#f3fff6" class="outline"/>
+  <text x="620" y="595" text-anchor="middle" class="box-title">鍊欓€夌瓫閫?/text>
+  <text x="620" y="629" text-anchor="middle" class="small-text">鏁欏笀鏃堕棿</text>
+  <text x="620" y="659" text-anchor="middle" class="small-text">鏁欏瀹归噺涓庣被鍨?/text>
+
+  <rect x="760" y="550" rx="14" ry="14" width="220" height="130" fill="#f3fff6" class="outline"/>
+  <text x="870" y="595" text-anchor="middle" class="box-title">绾︽潫涓庡啿绐佹娴?/text>
+  <text x="870" y="629" text-anchor="middle" class="small-text">鏁欏笀銆佺彮绾с€佹暀瀹ゅ啿绐?/text>
+  <text x="870" y="659" text-anchor="middle" class="small-text">鏃堕棿鐗囧崰鐢ㄦ鏌?/text>
+
+  <rect x="1020" y="550" rx="14" ry="14" width="290" height="130" fill="#f3fff6" class="outline"/>
+  <text x="1165" y="595" text-anchor="middle" class="box-title">浠诲姟鎺掑簭涓庢帓璇炬眰瑙?/text>
+  <text x="1165" y="629" text-anchor="middle" class="small-text">鍥炴函鎼滅储 + 璐績琛ユ帓</text>
+  <text x="1165" y="659" text-anchor="middle" class="small-text">鐢熸垚鍙璇捐〃缁撴灉</text>
+
+  <rect x="210" y="770" rx="18" ry="18" width="1180" height="170" fill="#ffffff" class="outline" filter="url(#shadow)"/>
+  <rect x="210" y="770" rx="18" ry="18" width="260" height="170" fill="url(#header4)" class="outline"/>
+  <text x="340" y="862" text-anchor="middle" class="layer-title">鏁版嵁鎸佷箙鍖栧眰</text>
+
+  <rect x="520" y="805" rx="14" ry="14" width="250" height="100" fill="#faf5ff" class="outline"/>
+  <text x="645" y="848" text-anchor="middle" class="box-title">鍩虹涓氬姟鏁版嵁</text>
+  <text x="645" y="882" text-anchor="middle" class="small-text">鏁欏笀銆佺彮绾с€佽绋嬨€佹暀瀹ゃ€佹椂闂寸墖</text>
+
+  <rect x="815" y="805" rx="14" ry="14" width="220" height="100" fill="#faf5ff" class="outline"/>
+  <text x="925" y="848" text-anchor="middle" class="box-title">鏁欏浠诲姟鏁版嵁</text>
+  <text x="925" y="882" text-anchor="middle" class="small-text">寮€璇惧畨鎺掍笌绾︽潫杈撳叆</text>
+
+  <rect x="1080" y="805" rx="14" ry="14" width="260" height="100" fill="#faf5ff" class="outline"/>
+  <text x="1210" y="848" text-anchor="middle" class="box-title">鎺掕缁撴灉涓庢棩蹇?/text>
+  <text x="1210" y="882" text-anchor="middle" class="small-text">ScheduleEntry 涓庤皟鏁磋褰?/text>
+
+  <path d="M800 240 L800 286" class="arrow"/>
+  <path d="M800 460 L800 506" class="arrow"/>
+  <path d="M800 720 L800 766" class="arrow"/>
+
+  <path d="M1200 425 L1200 540" class="arrow"/>
+  <path d="M620 680 L620 795" class="arrow"/>
+  <path d="M925 680 L925 795" class="arrow"/>
+  <path d="M1210 680 L1210 795" class="arrow"/>
+
+  <text x="800" y="1008" text-anchor="middle" class="note-text">B/S 妯″紡涓嬬殑鍒嗗眰鏋舵瀯灏嗙晫闈氦浜掋€佷笟鍔″鐞嗐€佹帓璇剧畻娉曚笌鏁版嵁瀛樺偍杩涜瑙ｈ€︼紝渚夸簬绯荤粺缁存姢涓庡姛鑳芥墿灞曘€?/text>
+ </svg>

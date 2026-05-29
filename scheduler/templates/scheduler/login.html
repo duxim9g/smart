@@ -1,0 +1,61 @@
+{% extends "scheduler/auth_base.html" %}
+{% block title %}系统登录{% endblock %}
+
+{% block content %}
+  <h2>账号登录</h2>
+  <p>输入账号和密码后进入系统。管理员与教师共用同一登录页，身份在右下角切换。</p>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.role.as_hidden }}
+    <label>
+      {{ form.username.label }}
+      {{ form.username }}
+    </label>
+    <label>
+      {{ form.password.label }}
+      {{ form.password }}
+    </label>
+    {% if form.non_field_errors %}
+      <div class="error-note">
+        {% for error in form.non_field_errors %}
+          <div>{{ error }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <button class="btn" type="submit">登录系统</button>
+  </form>
+
+  <div class="demo">
+    管理员账号：<strong>admin / admin123</strong><br />
+    教师示例账号：<strong>zhangmin / teach123</strong>
+  </div>
+
+  <div class="role-switch">
+    <span>登录身份</span>
+    <button type="button" class="role-option" data-role="admin">管理员</button>
+    <button type="button" class="role-option" data-role="teacher">教师</button>
+  </div>
+
+  <script>
+    (function () {
+      const roleInput = document.querySelector('input[name="role"]');
+      const options = document.querySelectorAll('.role-option');
+      const current = roleInput && roleInput.value ? roleInput.value : 'admin';
+
+      function setRole(role) {
+        if (!roleInput) return;
+        roleInput.value = role;
+        options.forEach((item) => {
+          item.classList.toggle('active', item.dataset.role === role);
+        });
+      }
+
+      options.forEach((item) => {
+        item.addEventListener('click', () => setRole(item.dataset.role));
+      });
+
+      setRole(current);
+    })();
+  </script>
+{% endblock %}

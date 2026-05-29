@@ -1,0 +1,186 @@
+{% extends "scheduler/base.html" %}
+{% load schedule_tags %}
+{% block title %}教师工作台{% endblock %}
+{% block hero_kicker %}Teacher{% endblock %}
+{% block page_title %}教师工作台{% endblock %}
+{% block page_intro %}查看个人课表，处理手工排课和可排时间维护。页面只保留教师日常会用到的核心内容。{% endblock %}
+
+{% block module_tabs %}
+  <nav class="module-tabs">
+    <a href="{% url 'scheduler:teacher_dashboard' %}" class="active">我的工作台</a>
+    {% if teacher.can_view_full_schedule %}
+      <a href="{% url 'scheduler:teacher_timetable' %}">课表查询</a>
+    {% endif %}
+  </nav>
+{% endblock %}
+
+{% block hero_side %}
+  <div class="side-card">
+    <strong>排课说明</strong>
+    <span>手工排课会同时校验教师、班级和教室是否冲突；有冲突时不会写入课表。</span>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <section class="section-grid">
+    <article class="surface-card span-8">
+      <div class="section-header">
+        <div>
+          <div class="section-label">Timetable</div>
+          <h3>我的课表</h3>
+          <p>当前已排 {{ stats.scheduled }} / {{ stats.required }} 节。这里展示你本周的课程安排。</p>
+        </div>
+      </div>
+      <div class="table-shell">
+        <div class="table-scroll">
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th>节次</th>
+                {% for day in days %}
+                  <th>{{ day_labels|get_item:day }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for period in periods %}
+                <tr>
+                  <th>第{{ period }}节</th>
+                  {% for day in days %}
+                    {% with entries=schedule_map|get_item:day|get_item:period %}
+                      <td>
+                        {% if entries %}
+                          {% for entry in entries %}
+                            <div class="timetable-entry">
+                              <strong>{{ entry.offering.course.name }}</strong>
+                              <span>{{ entry.offering.class_group.name }}</span>
+                              <span>{{ entry.room.name }}</span>
+                            </div>
+                          {% endfor %}
+                        {% else %}
+                          <div class="timetable-empty">空</div>
+                        {% endif %}
+                      </td>
+                    {% endwith %}
+                  {% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+
+    <div class="span-4 stack">
+      <article class="surface-card">
+        <div class="section-header">
+          <div>
+            <div class="section-label">Manual</div>
+            <h3>手工排课</h3>
+            <p>选择开课任务、时间和教室后提交，系统会自动拦截冲突。</p>
+          </div>
+        </div>
+        {% if teacher.can_manage_schedule %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="manual" />
+            <div class="form-grid">
+              {% for field in manual_form %}
+                <label>
+                  {{ field.label }}
+                  {{ field }}
+                  {{ field.errors }}
+                </label>
+              {% endfor %}
+            </div>
+            {% if manual_form.non_field_errors %}
+              <div class="error-note">
+                {% for error in manual_form.non_field_errors %}
+                  <div>{{ error }}</div>
+                {% endfor %}
+              </div>
+            {% endif %}
+            <div class="form-actions">
+              <button class="btn" type="submit">提交排课</button>
+            </div>
+          </form>
+        {% else %}
+          <div class="empty-state">当前账号没有手工排课权限。</div>
+        {% endif %}
+      </article>
+
+      <article class="surface-card">
+        <div class="section-header">
+          <div>
+            <div class="section-label">Availability</div>
+            <h3>可排时间</h3>
+            <p>维护个人可上课时段，自动排课和手工排课都会参考这里的设置。</p>
+          </div>
+        </div>
+        {% if teacher.can_edit_availability %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="availability" />
+            <div class="checkbox-grid">
+              {{ availability_form.available_slots }}
+            </div>
+            <div class="form-actions">
+              <button class="btn secondary" type="submit">保存时间</button>
+            </div>
+          </form>
+        {% else %}
+          <div class="empty-state">当前账号没有时间偏好维护权限。</div>
+        {% endif %}
+      </article>
+    </div>
+  </section>
+
+  <section class="surface-card">
+    <div class="section-header">
+      <div>
+        <div class="section-label">Entries</div>
+        <h3>已排记录</h3>
+        <p>查看当前已写入的课表记录；如有权限，可直接撤销本人课程安排。</p>
+      </div>
+    </div>
+    <div class="table-shell">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>课程</th>
+              <th>班级</th>
+              <th>时间</th>
+              <th>教室</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in entries %}
+              <tr>
+                <td>{{ entry.offering.course.name }}</td>
+                <td>{{ entry.offering.class_group.name }}</td>
+                <td>{{ entry.timeslot }}</td>
+                <td>{{ entry.room.name }}</td>
+                <td>
+                  {% if teacher.can_manage_schedule %}
+                    <form class="inline-form" method="post" action="{% url 'scheduler:teacher_delete_entry' entry.id %}">
+                      {% csrf_token %}
+                      <button class="btn secondary" type="submit">撤销</button>
+                    </form>
+                  {% else %}
+                    <span class="muted">无权限</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5" class="muted">当前没有排课记录。</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+{% endblock %}

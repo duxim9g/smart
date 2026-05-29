@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}大学智能排课系统{% endblock %}</title>
+  <style>
+    :root {
+      --body-bg: #eef2f6;
+      --sidebar-bg: #39424d;
+      --sidebar-bg-deep: #303741;
+      --sidebar-text: #d5dbe4;
+      --sidebar-text-strong: #ffffff;
+      --brand: #f2b544;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --line: #e2e8f0;
+      --line-strong: #d5dde8;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --accent: #2f80ed;
+      --accent-deep: #1d6fd9;
+      --accent-soft: #ebf4ff;
+      --danger: #ee5a52;
+      --danger-soft: #fff1f1;
+      --success: #16a34a;
+      --success-soft: #edfdf3;
+      --shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      background: var(--body-bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    .app-layout {
+      min-height: 100vh;
+      display: flex;
+    }
+    .sidebar {
+      width: 220px;
+      flex: 0 0 220px;
+      background: linear-gradient(180deg, var(--sidebar-bg), var(--sidebar-bg-deep));
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 22px 18px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .sidebar-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: rgba(242, 181, 68, 0.16);
+      color: var(--brand);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .sidebar-copy strong {
+      display: block;
+      color: var(--sidebar-text-strong);
+      font-size: 16px;
+      letter-spacing: 0.08em;
+    }
+    .sidebar-copy span {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: #aeb7c3;
+    }
+    .sidebar-nav {
+      padding: 18px 12px;
+      display: grid;
+      gap: 6px;
+    }
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 10px;
+      color: var(--sidebar-text);
+      transition: background 0.2s ease, color 0.2s ease;
+      font-size: 14px;
+    }
+    .sidebar-nav a:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--sidebar-text-strong);
+    }
+    .sidebar-nav a.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--sidebar-text-strong);
+      border-left: 3px solid var(--brand);
+      padding-left: 11px;
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px 18px 20px;
+      font-size: 12px;
+      color: #9ea7b4;
+    }
+    .app-main {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      padding: 22px 28px 18px;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+    .topbar-main { min-width: 0; }
+    .page-kicker {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .topbar-main h1 {
+      margin: 12px 0 0;
+      font-size: 30px;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .topbar-main p {
+      margin: 8px 0 0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .topbar-buttons,
+    .chips,
+    .table-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .topbar-buttons form,
+    .inline-form {
+      display: inline;
+      margin: 0;
+    }
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: #f3f6fb;
+      border: 1px solid var(--line);
+      color: #4b5563;
+      font-size: 13px;
+    }
+    .logout-link {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .page-shell { padding: 20px 28px 32px; }
+    .module-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .module-tabs a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--muted);
+      font-size: 13px;
+      transition: all 0.2s ease;
+    }
+    .module-tabs a:hover {
+      border-color: #b9d5ff;
+      color: var(--accent);
+    }
+    .module-tabs a.active {
+      background: var(--accent-soft);
+      border-color: #b9d5ff;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .side-card,
+    .stat-card,
+    .surface-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .side-card strong,
+    .stat-card strong { display: block; }
+    .side-card strong {
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    .side-card span,
+    .stat-card span,
+    .list-card p,
+    .list-card span,
+    .meta-item span,
+    .section-header p,
+    .table-card-header p,
+    .muted { color: var(--muted); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+    }
+    .stat-card small,
+    .section-label {
+      display: inline-block;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .stat-card strong {
+      margin-top: 12px;
+      font-size: 34px;
+      line-height: 1;
+    }
+    .stat-card span {
+      display: block;
+      margin-top: 12px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .content-grid,
+    .record-stack,
+    .permission-stack,
+    .stack {
+      display: grid;
+      gap: 16px;
+    }
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .span-12 { grid-column: span 12; }
+    .span-8 { grid-column: span 8; }
+    .span-7 { grid-column: span 7; }
+    .span-6 { grid-column: span 6; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+    .section-header,
+    .table-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .section-header h3,
+    .table-card-header h4 {
+      margin: 6px 0 0;
+      font-size: 22px;
+      line-height: 1.25;
+    }
+    .section-header p,
+    .table-card-header p {
+      margin: 8px 0 0;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: #f3f6fb;
+      border: 1px solid var(--line);
+      color: #4b5563;
+      font-size: 12px;
+    }
+    .list-card,
+    .meta-item {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+    }
+    .list-card strong,
+    .meta-item strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 0 14px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--accent-deep); }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn.secondary {
+      background: #ffffff;
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+    .btn.secondary:hover { background: #f8fafc; }
+    .btn.warn { background: var(--danger); }
+    .btn.warn:hover { background: #de4c45; }
+    .table-shell {
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+    }
+    .table-scroll {
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 0;
+    }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      line-height: 1.6;
+      vertical-align: top;
+      word-break: break-word;
+    }
+    thead th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    tbody tr:hover td { background: #fafcff; }
+    tbody tr:last-child td { border-bottom: none; }
+    .schedule-table { min-width: 860px; }
+    .schedule-table th,
+    .schedule-table td { text-align: center; }
+    .timetable-entry {
+      min-height: 74px;
+      padding: 10px 8px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid #cfe2ff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+    .timetable-entry strong { font-size: 14px; }
+    .timetable-entry span,
+    .timetable-empty {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .timetable-empty {
+      display: inline-block;
+      padding: 16px 0;
+    }
+    .form-grid,
+    .toolbar-grid,
+    .data-forms,
+    .meta-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .form-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .toolbar-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      align-items: end;
+    }
+    .data-forms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .meta-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+    .permission-card {
+      display: grid;
+      grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .permission-form-grid { grid-template-columns: repeat(3, minmax(180px, 1fr)); }
+    label {
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--ink);
+      padding: 0 12px;
+      min-height: 40px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    textarea {
+      padding: 12px;
+      min-height: 96px;
+      resize: vertical;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #8ab7f8;
+      box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.12);
+    }
+    input[type="checkbox"] {
+      width: auto;
+      min-height: auto;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+    .checkbox-grid ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .checkbox-grid li {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface-muted);
+    }
+    .checkbox-grid label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: var(--ink);
+    }
+    .form-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .messages {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .message {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .message.success {
+      background: var(--success-soft);
+      border-color: #c7efd5;
+      color: #166534;
+    }
+    .message.warning {
+      background: #fff7ed;
+      border-color: #fed7aa;
+      color: #9a3412;
+    }
+    .message.error,
+    .error-note,
+    .errorlist {
+      background: var(--danger-soft);
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+    .error-note,
+    .errorlist {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .empty-state {
+      padding: 24px 18px;
+      border-radius: 12px;
+      border: 1px dashed var(--line-strong);
+      background: var(--surface-muted);
+      color: var(--muted);
+      text-align: center;
+      font-size: 14px;
+    }
+    @media (max-width: 1280px) {
+      .toolbar-grid,
+      .data-forms,
+      .permission-card,
+      .permission-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 1080px) {
+      .app-layout { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        flex: none;
+      }
+      .sidebar-nav { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+      .span-8,
+      .span-7,
+      .span-6,
+      .span-5,
+      .span-4,
+      .span-12 { grid-column: span 12; }
+      .topbar { padding: 18px 20px 16px; }
+      .page-shell { padding: 18px 20px 24px; }
+    }
+    @media (max-width: 768px) {
+      .toolbar-grid,
+      .data-forms,
+      .permission-card,
+      .permission-form-grid,
+      .form-grid { grid-template-columns: 1fr; }
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .topbar-actions { justify-content: flex-start; }
+      .stats,
+      .summary-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-mark">排</div>
+        <div class="sidebar-copy">
+          <strong>智能排课系统</strong>
+          <span>{% if request.user.is_staff %}管理员端{% else %}教师端{% endif %}</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        {% if request.user.is_staff %}
+          <a href="{% url 'scheduler:admin_dashboard' %}" class="{% if active_nav == 'dashboard' %}active{% endif %}">运营总览</a>
+          <a href="{% url 'scheduler:admin_teaching_tasks' %}" class="{% if active_nav == 'teaching_tasks' %}active{% endif %}">教学任务</a>
+          <a href="{% url 'scheduler:admin_schedule' %}" class="{% if active_nav == 'schedule' %}active{% endif %}">排课结果</a>
+          <a href="{% url 'scheduler:admin_timetable' %}" class="{% if active_nav == 'timetable' %}active{% endif %}">查看课表</a>
+          <a href="{% url 'scheduler:admin_free_rooms' %}" class="{% if active_nav == 'free_rooms' %}active{% endif %}">空教室</a>
+          <a href="{% url 'scheduler:admin_data' %}" class="{% if active_nav == 'data' %}active{% endif %}">数据中心</a>
+          <a href="{% url 'scheduler:admin_permissions' %}" class="{% if active_nav == 'permissions' %}active{% endif %}">权限中心</a>
+        {% else %}
+          <a href="{% url 'scheduler:teacher_dashboard' %}" class="{% if active_nav == 'teacher_dashboard' %}active{% endif %}">教师工作台</a>
+          {% if request.user.teacher_profile.can_view_full_schedule %}
+            <a href="{% url 'scheduler:teacher_timetable' %}" class="{% if active_nav == 'teacher_timetable' %}active{% endif %}">查看课表</a>
+          {% endif %}
+        {% endif %}
+      </nav>
+
+      <div class="sidebar-footer">高校排课与调课管理</div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-main">
+          <span class="page-kicker">{% block hero_kicker %}System{% endblock %}</span>
+          <h1>{% block page_title %}系统工作台{% endblock %}</h1>
+          <p>{% block page_intro %}查看当前数据、课表和操作入口。{% endblock %}</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="topbar-buttons">{% block top_actions %}{% endblock %}</div>
+          <span class="user-chip">
+            {% if request.user.is_staff %}
+              管理员 {{ request.user.username }}
+            {% else %}
+              教师 {{ request.user.teacher_profile.name }}
+            {% endif %}
+          </span>
+          <a class="logout-link" href="{% url 'scheduler:logout' %}">退出登录</a>
+        </div>
+      </header>
+
+      <main class="page-shell">
+        {% block module_tabs %}{% endblock %}
+
+        <section class="summary-grid">
+          {% block hero_side %}
+            <div class="side-card">
+              <strong>系统状态</strong>
+              <span>当前页面显示本模块的主要数据和常用操作。</span>
+            </div>
+          {% endblock %}
+        </section>
+
+        {% if messages %}
+          <div class="messages">
+            {% for message in messages %}
+              <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="content-grid">
+          {% block content %}{% endblock %}
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
